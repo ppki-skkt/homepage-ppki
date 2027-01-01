@@ -87,9 +87,9 @@ th,td{padding:10px 12px;border-bottom:1px solid #e7ecf5;vertical-align:top}
 .slot{min-width:860px;table-layout:fixed}.slot th,.slot td{border:1px solid var(--garis);text-align:center;padding:6px 4px;font-size:13px}
 .slot td{height:58px;vertical-align:middle;padding:0}.slot td button{width:100%;height:58px;border:0;background:none;padding:4px}.slot td button:hover{background:#0000000d}
 .slot strong{display:block;color:var(--dakwat)}
-.staf{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
-.staf article{display:grid;grid-template-columns:64px 1fr;gap:14px}
-.muka{width:64px;height:64px;border-radius:16px;background:var(--emas);display:grid;place-items:center;font:800 22px 'Baloo 2';color:#7a5300;object-fit:cover}
+.staf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
+.staf article{display:flex;flex-direction:column;padding:0;overflow:hidden}.staf article>div{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1;align-items:flex-start}.staf article .btn{margin-top:auto}
+.muka{width:100%;aspect-ratio:4/5;border-bottom:1px solid var(--garis);background:var(--emas);display:grid;place-items:center;font:800 72px 'Baloo 2';color:#7a5300;object-fit:cover;object-position:top}img.muka{background:#fff}
 .rasmi{max-width:900px}.rasmi table,.rasmi th,.rasmi td{border:1px solid #9aa5bf}.rasmi header{text-align:center;margin-bottom:16px}
 .cuti td{background:#e5f3fc;font-weight:700}
 
@@ -207,6 +207,9 @@ const tajukKes = s => String(s || '').toLowerCase().replace(/(^|[\s.\/(])([a-z])
 // "PN. NOR AZWIN BINTI AZLAN" -> "Nor Azwin"
 const ringkas = s => tajukKes(String(s || '').replace(/^(EN|PN|CIK|TN|USTAZAH|USTAZ|HJ|HJH)\.?\s+/i, '').split(/\s+(?:BIN|BINTI|A\/L|A\/P)\s+/i)[0]);
 const ppm = s => /PPM|PEMBANTU/i.test(s.jawatan || '');
+const huruf = n => ringkas(n).split(' ').slice(0, 2).map(a => a[0]).join('');
+// Gambar yang gagal dibuka diganti dengan huruf nama
+document.addEventListener('error', e => { const g = e.target; if (!g.matches || !g.matches('img.muka')) return; const s = document.createElement('span'); s.className = 'muka'; s.textContent = g.dataset.huruf; g.replaceWith(s); }, true);
 const guruSemua = () => D.staf.filter(s => !ppm(s));
 const Kls = k => H`<span class="kelas" style="--k:var(--${KELAS[k] || 'utama'})">${k}</span>`;
 const pilihan = (senarai, kini, semua) => [semua && H`<option value="">${semua}</option>`, senarai.map(x => { const [v, l] = Array.isArray(x) ? x : [x, x]; return H`<option value="${v}" ${v === kini ? { __h: 'selected' } : ''}>${l}</option>`; })];
@@ -374,7 +377,7 @@ const HALAMAN = {
   staf() {
     const s = D.staf.filter(x => !P.staf || (P.staf === 'ppm') === ppm(x));
     return H`${Kepala('Guru & PPM', 'Warga pendidik PPKI SK Kesang Tua.', H`<span class="pilih">${[['', 'Semua'], ['guru', 'Guru'], ['ppm', 'PPM']].map(([v, l]) => H`<button class="u" data-set="staf" data-nilai="${v}" aria-pressed="${P.staf === v}">${l}</button>`)}</span>`)}
-      <div class="staf">${s.map(x => H`<article class="petak">${pautan(x.gambar) ? H`<img class="muka" src="${x.gambar}" alt="" loading="lazy">` : H`<span class="muka" aria-hidden="true">${ringkas(x.nama).split(' ').slice(0, 2).map(a => a[0])}</span>`}<div><h3>${tajukKes(x.nama)}</h3><p class="samar">${x.jawatan}</p><p style="margin:8px 0">${[x.gred && 'Gred ' + x.gred, x.opsyen, x.tel, x.emel].filter(Boolean).map(a => H`${a}<br>`)}</p><button class="btn kecil" data-buat="sunting" data-jenis="staf" data-id="${x.id}">Kemas kini profil</button></div></article>`)}</div>`;
+      <div class="staf">${s.map(x => H`<article class="petak">${pautan(x.gambar) ? H`<img class="muka" src="${x.gambar}" alt="Gambar ${tajukKes(x.nama)}" data-huruf="${huruf(x.nama)}" loading="lazy">` : H`<span class="muka" aria-hidden="true">${huruf(x.nama)}</span>`}<div><h3>${tajukKes(x.nama)}</h3><p class="samar">${x.jawatan}</p><p style="margin:8px 0">${[x.gred && 'Gred ' + x.gred, x.opsyen, x.tel, x.emel].filter(Boolean).map(a => H`${a}<br>`)}</p><button class="btn kecil" data-buat="sunting" data-jenis="staf" data-id="${x.id}">Kemas kini profil</button></div></article>`)}</div>`;
   },
 
   takwim() {
