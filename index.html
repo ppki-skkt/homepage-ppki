@@ -86,7 +86,7 @@ th,td{padding:10px 12px;border-bottom:1px solid #e7ecf5;vertical-align:top}
 .simpanbar{position:sticky;bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--dakwat);color:#fff;border-radius:14px;padding:11px 16px;margin-top:14px;z-index:5}
 .slot{min-width:860px;table-layout:fixed}.slot th,.slot td{border:1px solid var(--garis);text-align:center;padding:6px 4px;font-size:13px}
 .slot td{height:58px;vertical-align:middle;padding:0}.slot td button{width:100%;height:58px;border:0;background:none;padding:4px}.slot td button:hover{background:#0000000d}
-.slot strong{display:block;color:var(--dakwat)}.slot .rehat{background:#e8edf6;color:var(--samar);font-weight:700}
+.slot strong{display:block;color:var(--dakwat)}
 .staf{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
 .staf article{display:grid;grid-template-columns:64px 1fr;gap:14px}
 .muka{width:64px;height:64px;border-radius:16px;background:var(--emas);display:grid;place-items:center;font:800 22px 'Baloo 2';color:#7a5300;object-fit:cover}
@@ -123,6 +123,8 @@ dialog footer{display:flex;gap:8px;justify-content:flex-end}
   .tanda{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:38px}.tanda div{border-top:1px solid #555;padding-top:5px;margin-top:34px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.petak .slot{min-width:960px}.petak .slot th{font-size:12px;padding:6px 2px}.petak .slot td{font-size:12px}.petak .slot td strong{white-space:nowrap;font-size:12px;letter-spacing:-.01em}.petak .slot td button{padding:4px 1px;font-size:12px}
 </style>
 </head>
 <body>
@@ -158,11 +160,13 @@ const ALAMAT = 'https://script.google.com/macros/s/AKfycbyQu-54xjQsIW93e0oBG-4cG
 let KELAS = {}; // diambil daripada tab Kelas dalam Google Sheet
 const MENU = [['utama','🏠','Utama'],['kurikulum','📘','Kurikulum'],['hem','✅','Kehadiran'],['koko','🏕️','Kokurikulum'],['jadual','🗓️','Jadual'],['staf','👥','Guru & PPM'],['takwim','📅','Takwim'],['laporan','📊','Laporan']];
 const HARI = [['ISN','Isnin'],['SEL','Selasa'],['RAB','Rabu'],['KHA','Khamis'],['JUM','Jumaat']];
-const MASA_T1 = ['7:30–8:00','8:00–8:30','8:30–9:00','9:00–9:30','9:30–9:45','9:45–10:00','10:00–10:30','10:30–11:00','11:00–11:30','11:30–12:00','12:00–12:30','12:30–1:00'];
-const MASA_T2 = ['7:30–8:00','8:00–8:30','8:30–9:00','9:00–9:30','9:30–10:00','10:00–10:30','10:30–11:00','11:00–11:30','11:30–12:00','12:00–12:30','12:30–1:00'];
-const MASA = k => k[0] === '1' ? MASA_T1 : MASA_T2;
-const REHAT = k => k[0] === '1' ? 5 : 4;
-const SUBJEK = { BM:'#dfeafc', BI:'#e6e4fc', MT:'#fff0c9', PKH:'#dcf5e7', PJK:'#fde3e6', PAI:'#d8f3f0', 'PAI/MORAL':'#d8f3f0', PSV:'#fce3f0', MZK:'#efe3fb', PSSAS:'#d9f2f8', KH:'#fee8d4', TMK:'#dcf0fb', NILAM:'#eef6d2', KARAKTER:'#f6e9d8', PER:'#eae5fb', PKR:'#eaf6d5', REHAT:'#e8edf6' };
+// Jadual seragam dengan perdana, berkuat kuasa 11 Januari 2027
+const JADUAL_MULA = '2027-01-11';
+const AWAL = ['7:30–8:00','8:00–8:30','8:30–9:00','9:00–9:30'], AKHIR = ['10:15–10:45','10:45–11:15','11:15–11:45','11:45–12:15','12:15–12:45','12:45–1:15'];
+const MASA = k => [...AWAL, ...(k[0] === '1' ? ['9:30–9:45','9:45–10:15'] : ['9:30–10:00','10:00–10:15']), ...AKHIR];
+// Slot yang sama setiap hari: Tahun 1 PKR lalu rehat, kelas lain rehat lalu NILAM
+const TETAP = k => k[0] === '1' ? { 4: 'PKR', 5: 'REHAT' } : { 4: 'REHAT', 5: 'NILAM' };
+const SUBJEK = { BM:'#dfeafc', BI:'#e6e4fc', MAT:'#fff0c9', PKH:'#dcf5e7', PJ:'#fde3e6', PK:'#fde3e6', PAI:'#d8f3f0', 'PAI/MORAL':'#d8f3f0', A3:'#fdebd0', PSK:'#d9f2f8', 'A&M':'#fce3f0', PSSAS:'#d9f2f8', PSV:'#fce3f0', MZK:'#efe3fb', KH:'#fee8d4', TMK:'#dcf0fb', PER:'#eae5fb', PKR:'#eef1f6', NILAM:'#eef1f6', REHAT:'#e8edf6' };
 const KOKO = [['beruniform','Pengakap (Tahap 2)'],['kelab','Kelab & persatuan'],['sukan','Sukan & permainan'],['sijil','Sijil & pencapaian']];
 const TOPIK = ['Pendaftaran, Pengenalan & Pakaian Seragam Pengakap','Prinsip Rukun Negara & Hormat Bendera','Lambang Pengakap Malaysia & Dunia','Persetiaan Pengakap & Undang-Undang Pengakap','Hormat, Isyarat & Cogan Kata Pengakap','Sejarah Pengasas Pengakap (Lord Baden-Powell)','Sejarah Ringkas Pengakap di Malaysia','Laung Agung & Asas Kawad Kaki Statik','Asas Kawad Kaki Dinamik','Simpulan & Ikatan (Buku Sila & Bunga Geti)','Simpulan & Ikatan (Simpul Manuk & Tindih Kasih)','Asas Pertolongan Cemas & Peti Pertolongan Cemas','Asas Balutan Anduh & Luka Ringan','Kesihatan & Kebersihan Diri (Pengurusan Diri)','Permainan Pengakap & Aktiviti Kumpulan','Nyanyian Lagu-Lagu Pengakap','Asas Mendirikan Khemah & Keselamatan','Kemahiran Memasak Ringkas (Snek / Roti)','Khidmat Masyarakat & Sayangi Alam Sekitar','Ujian Lencana Keahlian & Majlis Penutupan'].map((t, i) => `Minggu ${i + 1}: ${t}`);
 const BULAN = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogs','Sep','Okt','Nov','Dis'];
@@ -304,14 +308,15 @@ const HALAMAN = {
     const t = hariIni(), ada = rekodHari(t), c = kira(t), r = giliran(t), g = guruGiliran(r);
     const jam = new Date().getHours(), salam = jam < 12 ? 'Selamat pagi' : jam < 14 ? 'Selamat tengah hari' : jam < 19 ? 'Selamat petang' : 'Selamat malam';
     const h = HARI[tkh(t).getDay() - 1], saya = ringkas(sesi.nama);
-    const slot = h ? D.jadual.filter(x => x.hari === h[0] && x.subjek && x.guru.includes(saya)).sort((a, b) => a.slot - b.slot) : [];
+    const slot = [];
+    if (h && t >= JADUAL_MULA) MASA('1').forEach((_, i) => { const s = slotGuru(sesi.nama, h[0], i); if (!s.length) return; const m = MASA(s[0].kelas)[i]; const nama = s[0].subjek === 'PER' ? 'Semua kelas' : s.map(x => x.kelas).join(' / '), a = slot[slot.length - 1]; if (a && a.subjek === s[0].subjek && a.kelas === nama && a.tamat === m.split('–')[0]) a.tamat = m.split('–')[1]; else slot.push({ subjek: s[0].subjek, kelas: nama, mula: m.split('–')[0], tamat: m.split('–')[1] }); });
     const bulan = D.takwim.filter(x => x.bulan === BULAN[tkh(t).getMonth()]);
     return H`<section class="hariini"><div class="kata"><h1>${salam}, ${saya}</h1><p>${namaHari(t)}, ${tarikhBM(t)}</p>
       <dl class="fakta"><div><dt>Minggu persekolahan</dt><dd>${r ? (r.m ? 'Minggu ' + r.m : tajukKes(r.cuti)) : 'Tiada persekolahan'}</dd></div><div><dt>Guru bertugas</dt><dd>${g ? ringkas(g.nama) : '–'}</dd></div><div><dt>Kehadiran</dt><dd>${!ada ? 'Memuatkan…' : c.hadir + c.th ? `${c.hadir} daripada ${c.semua} hadir` : 'Belum diisi'}</dd></div></dl>
       <div class="alat"><button class="btn kuat" data-tab="hem">Isi kehadiran</button><button class="btn" data-pergi="laporan:lap:harian">Tulis laporan harian</button></div></div>
       <div class="lukis" role="img" aria-label="Ilustrasi murid-murid ceria"></div></section>
       <div class="dua"><section class="petak"><h2>Kehadiran ikut kelas</h2>${Bar(t)}</section>
-      <section class="petak"><h2>Jadual saya hari ini</h2>${slot.length ? H`<ul class="senarai">${slot.map(x => H`<li><span><strong>${x.subjek}</strong> ${Kls(x.kelas)}</span><small>${MASA(x.kelas)[x.slot]}</small></li>`)}</ul>` : Kosong(h ? 'Tiada slot atas nama anda hari ini.' : 'Hujung minggu, tiada kelas.')}</section>
+      <section class="petak"><h2>Jadual saya hari ini</h2>${slot.length ? H`<ul class="senarai">${slot.map(x => H`<li><span><strong>${x.subjek}</strong> ${KELAS[x.kelas] ? Kls(x.kelas) : x.kelas}</span><small>${x.mula}–${x.tamat}</small></li>`)}</ul>` : Kosong(!h ? 'Hujung minggu, tiada kelas.' : t < JADUAL_MULA ? 'Jadual baharu bermula ' + tarikhBM(JADUAL_MULA) + '.' : 'Tiada slot atas nama anda hari ini.')}</section>
       <section class="petak"><h2>Aktiviti ${BULAN_P[tkh(t).getMonth()]}</h2>${bulan.length ? H`<ul class="senarai">${bulan.map(x => H`<li><span><strong>${x.tajuk}</strong><br><small>${x.kategori}</small></span><small>${x.tarikh}</small></li>`)}</ul>` : Kosong('Belum ada aktiviti bulan ini. Tambah di Takwim.')}</section>
       <section class="petak"><h2>Ringkasan PPKI</h2><ul class="senarai"><li>Murid <strong>${D.murid.length}</strong></li><li>Guru <strong>${guruSemua().length}</strong></li><li>PPM <strong>${D.staf.length - guruSemua().length}</strong></li><li>Pencapaian murid direkodkan <strong>${D.pencapaian.length}</strong></li></ul></section></div>`;
   },
@@ -359,10 +364,10 @@ const HALAMAN = {
   },
 
   jadual() {
-    const g = guruSemua().map(x => ringkas(x.nama)); if (!P.jGuru) P.jGuru = g.includes(ringkas(sesi.nama)) ? ringkas(sesi.nama) : g[0];
+    const g = guruJadual(); if (!g.includes(P.jGuru)) P.jGuru = g.includes(sesi.nama) ? sesi.nama : g[0];
     const kelas = P.jad === 'kelas';
-    return H`${Kepala('Jadual waktu', kelas ? 'Tekan mana-mana petak untuk isi subjek dan guru.' : 'Disusun sendiri daripada jadual semua kelas.', H`<button class="btn polos" data-buat="cetakJadual">Cetak jadual</button>`)}${Tabs('jad', [['kelas', 'Ikut kelas'], ['guru', 'Ikut guru']])}
-      <div class="alat" style="margin-bottom:14px"><span class="pilih" style="flex-wrap:wrap">${(kelas ? Object.keys(KELAS) : g).map(x => H`<button class="u" data-set="${kelas ? 'jKelas' : 'jGuru'}" data-nilai="${x}" aria-pressed="${P[kelas ? 'jKelas' : 'jGuru'] === x}">${x}</button>`)}</span></div>
+    return H`${Kepala('Jadual waktu', 'Berkuat kuasa ' + tarikhBM(JADUAL_MULA) + '. ' + (kelas ? 'Tekan mana-mana petak untuk mengubahnya.' : 'Disusun sendiri daripada jadual semua kelas.'), H`<button class="btn polos" data-buat="cetakJadual">Cetak jadual</button>`)}${Tabs('jad', [['kelas', 'Ikut kelas'], ['guru', 'Ikut guru']])}
+      <div class="alat" style="margin-bottom:14px"><span class="pilih" style="flex-wrap:wrap">${(kelas ? Object.keys(KELAS) : g).map(x => H`<button class="u" data-set="${kelas ? 'jKelas' : 'jGuru'}" data-nilai="${x}" aria-pressed="${P[kelas ? 'jKelas' : 'jGuru'] === x}">${kelas ? x : ringkas(x)}</button>`)}</span>${!kelas && H`<strong>${Waktu(P.jGuru)}</strong>`}</div>
       <div class="petak gulung">${kelas ? JadualKelas(P.jKelas, true) : JadualGuru(P.jGuru)}</div>`;
   },
 
@@ -399,10 +404,18 @@ function laporanHari(t) {
   return { minggu: r && r.m ? 'Minggu ' + r.m : '', guru: g ? g.nama : '', aktiviti: '', lawatan: '', disiplin: '', catatan: '', ...D.laporan.find(x => x.tarikh === t), ...(draf['lap' + t] || {}) };
 }
 const RingkasanLaporan = t => H`<table><thead><tr><th>Kelas</th><th>Kedatangan</th><th>Murid tidak hadir</th></tr></thead><tbody>${Object.keys(KELAS).map(k => { const c = kira(t, k), th = muridKelas(k).filter(m => statusMurid(t, m.id).status === 'th'); return H`<tr><td>${Kls(k)}</td><td>${c.hadir} / ${c.semua}</td><td>${th.length ? th.map((m, i) => { const n = statusMurid(t, m.id).catatan; return H`${i + 1}. ${m.nama}${n && ` (${n})`}<br>`; }) : c.hadir ? 'Tiada' : 'Belum diisi'}</td></tr>`; })}</tbody></table>`;
-const slotData = (k, h, i) => D.jadual.find(x => x.kelas === k && x.hari === h && Number(x.slot) === i) || (i === REHAT(k) ? { subjek: 'REHAT', guru: '' } : h === 'ISN' && i === 0 ? { subjek: 'PER', guru: '' } : { subjek: '', guru: '' });
-const JadualKelas = (k, boleh) => H`<table class="slot"><thead><tr><th>Hari</th>${MASA(k).map(m => H`<th>${m}</th>`)}</tr></thead><tbody>${HARI.map(([h, n]) => H`<tr><th>${n}</th>${MASA(k).map((m, i) => { const s = slotData(k, h, i), isi = H`<strong>${s.subjek}</strong>${s.guru}`; return H`<td style="background:${SUBJEK[s.subjek] || '#fff'}">${boleh ? H`<button data-buat="slot" data-hari="${h}" data-slot="${i}" aria-label="${n} ${m} ${s.subjek || 'kosong'}">${isi}</button>` : isi}</td>`; })}</tr>`)}</tbody></table>`;
-const mula24 = m => { const [j, n] = m.split('–')[0].split(':').map(Number); return (j < 7 ? j + 12 : j) * 60 + n; };
-const JadualGuru = g => H`<table class="slot"><thead><tr><th>Hari</th>${MASA_T2.map(m => H`<th>${m}</th>`)}</tr></thead><tbody>${HARI.map(([h, n]) => H`<tr><th>${n}</th>${MASA_T2.map(m => { const a = mula24(m), s = D.jadual.filter(x => x.hari === h && x.subjek && x.guru.includes(g) && (b => b >= a && b < a + 30)(mula24(MASA(x.kelas)[x.slot]))); return H`<td style="background:${s[0] ? SUBJEK[s[0].subjek] || '#fff' : '#fff'}">${s.map(x => H`<strong>${x.subjek}</strong>${x.kelas}<br>`)}</td>`; })}</tr>`)}</tbody></table>`;
+const slotData = (k, h, i) => D.jadual.find(x => x.kelas === k && x.hari === h && Number(x.slot) === i) || { subjek: TETAP(k)[i] || (h === 'ISN' && i === 0 ? 'PER' : ''), guru: h === 'ISN' && i === 0 ? 'Semua guru' : '' };
+// Nama ringkas dalam jadual dipadankan dengan nama penuh dalam tab Staf
+const ajar = (guru, nama) => { const n = ringkas(nama).toLowerCase(); return guru.toLowerCase().split('/').map(g => g.trim()).some(g => g && (g === 'semua guru' || n.includes(g) || g.includes(n))); };
+const guruJadual = () => { const s = guruSemua().map(x => x.nama); D.jadual.forEach(x => x.guru.split('/').map(g => g.trim()).forEach(g => { if (g && g.toLowerCase() !== 'semua guru' && !s.some(n => ajar(g, n))) s.push(g); })); return s; };
+const slotGuru = (g, h, i) => Object.keys(KELAS).map(k => ({ kelas: k, ...slotData(k, h, i) })).filter(x => x.subjek && ajar(x.guru, g) && (x.guru !== 'Semua guru' || guruSemua().some(s => s.nama === g)));
+const jumlahWaktu = g => HARI.reduce((a, [h]) => a + MASA('1').filter((m, i) => slotGuru(g, h, i).some(s => s.subjek !== 'PKR' && s.subjek !== 'NILAM')).length, 0);
+// Waktu berturutan yang sama digabungkan supaya serupa dengan jadual bercetak
+function barisGabung(sel) { const r = []; sel.forEach(s => { const a = r[r.length - 1]; if (a && s.subjek && a.subjek === s.subjek && a.bawah === s.bawah) a.n++; else r.push({ ...s, n: 1 }); }); return r.map(s => H`<td colspan="${s.n}" style="background:${SUBJEK[s.subjek] || '#fff'}"><strong>${s.subjek}</strong>${s.bawah}</td>`); }
+const JadualKelas = (k, boleh) => H`<table class="slot"><thead><tr><th>Hari</th>${MASA(k).map(m => H`<th>${m}</th>`)}</tr></thead><tbody>${HARI.map(([h, n]) => H`<tr><th>${n}</th>${boleh ? MASA(k).map((m, i) => { const s = slotData(k, h, i); return H`<td style="background:${SUBJEK[s.subjek] || '#fff'}"><button data-buat="slot" data-hari="${h}" data-slot="${i}" aria-label="${n} ${m} ${s.subjek || 'kosong'}"><strong>${s.subjek}</strong>${s.guru}</button></td>`; }) : barisGabung(MASA(k).map((m, i) => { const s = slotData(k, h, i); return { subjek: s.subjek, bawah: s.guru }; }))}</tr>`)}</tbody></table>`;
+const JadualGuru = g => { const lajur = [0, 1, 2, 3, null, 6, 7, 8, 9, 10, 11];
+  return H`<table class="slot"><thead><tr><th>Hari</th>${lajur.map(i => H`<th>${i === null ? '9:30–10:15' : MASA('1')[i]}</th>`)}</tr></thead><tbody>${HARI.map(([h, n]) => H`<tr><th>${n}</th>${barisGabung(lajur.map(i => { if (i === null) return { subjek: 'REHAT', bawah: 'PKR / NILAM' }; const s = slotGuru(g, h, i); return { subjek: s[0] ? s[0].subjek : '', bawah: !s[0] ? '' : s[0].subjek === 'PER' ? 'Semua kelas' : s.map(x => x.kelas).join(' / ') }; }))}</tr>`)}</tbody></table>`; };
+const Waktu = g => { const n = jumlahWaktu(g); return `${n} waktu (${Math.floor(n / 2)} jam${n % 2 ? ' 30 minit' : ''})`; };
 const JadualKalendar = () => H`<table><thead><tr><th>Tarikh persekolahan dan cuti</th><th>Hari</th><th>Minggu</th></tr></thead><tbody>${KALENDAR.map(r => H`<tr class="${r[3] ? 'cuti' : ''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`)}</tbody></table>`;
 const JadualCuti = () => H`<table><thead><tr><th>Perayaan</th><th>Cuti tambahan KPM</th><th>Catatan</th></tr></thead><tbody>${PERAYAAN.map(r => H`<tr><td><strong>${r[0]}</strong><br><span class="samar">${r[1]}</span></td><td>${r[2]}</td><td>${r[3]}</td></tr>`)}</tbody></table>`;
 const JadualGiliran = () => H`<table><thead><tr><th>Minggu</th><th>Guru bertugas</th><th>Tarikh</th></tr></thead><tbody>${GILIRAN.map(r => r.cuti ? H`<tr class="cuti"><td colspan="3">${r.cuti}</td></tr>` : H`<tr><td>${r.m}</td><td class="nama">${tajukKes((guruGiliran(r) || {}).nama)}</td><td>${r.t}</td></tr>`)}</tbody></table>`;
@@ -417,7 +430,7 @@ const BORANG = {
   opr: ['OPR', [['subjek','Nama program','',null,1],['tahun','Bulan','pilih',() => BULAN_P,1],['pautan','Pautan OPR','url',null,1]]],
   pencapaian: ['pencapaian', [['idMurid','Murid','pilih',() => D.murid.map(m => [m.id, `${m.nama} (${m.kelas})`]),1],['tajuk','Pencapaian atau anugerah','',null,1],['kategori','Kategori','pilih',() => ['Akademik','Kokurikulum','Sukan & Permainan','Sahsiah / Nilam','Kreativiti / Seni']],['peringkat','Peringkat','pilih',() => ['Sekolah','Zon / Daerah','Negeri','Kebangsaan','Antarabangsa']],['tarikh','Tarikh','date'],['penganjur','Penganjur atau catatan']]],
   takwim: ['aktiviti', [['tajuk','Nama aktiviti','',null,1],['bulan','Bulan','pilih',() => BULAN,1],['kategori','Kategori','pilih',() => ['Kurikulum','HEM','Kokurikulum','PPKI','Sekolah']],['tarikh','Tarikh atau tempoh','',null,1,'15 Mei 2027']]],
-  jadual: ['slot', [['subjek','Subjek','senarai',() => Object.keys(SUBJEK)],['guru','Guru','senarai',() => guruSemua().map(x => ringkas(x.nama))]]]
+  jadual: ['slot', [['subjek','Subjek','senarai',() => Object.keys(SUBJEK)],['guru','Guru','senarai',() => [...new Set(D.jadual.map(x => x.guru).filter(Boolean))].sort()]]]
 };
 function bukaBorang(jenis, v, tajuk, nota, siap) {
   const medan = BORANG[jenis][1];
@@ -498,7 +511,7 @@ const BUAT = {
   },
   cetakMurid() { const s = HALAMAN.tapisMurid(); cetak(H`${KepalaCetak(`SENARAI MURID ${P.kelas.toUpperCase()}`)}<table><thead><tr><th>Bil</th><th>Nama</th><th>Kelas</th><th>Kategori</th><th>Telefon waris</th></tr></thead><tbody>${s.map((m, i) => H`<tr><td>${i + 1}</td><td>${m.nama}</td><td>${m.kelas}</td><td>${m.masalah}</td><td>${m.tel}</td></tr>`)}</tbody></table>`); },
   cetakKoko(b) { const r = D.kokurikulum.find(x => x.id === b.dataset.id); cetak(H`${KepalaCetak('LAPORAN PERJUMPAAN KOKURIKULUM')}<table><tbody>${[['Unit', r.unit], ['Tarikh', `${tarikhBM(r.tarikh)} (${namaHari(r.tarikh)})`], ['Guru penasihat', r.guru], ['Kehadiran atau pencapaian', r.status], ['Tajuk atau aktiviti', r.tajuk], ['Catatan atau refleksi', r.catatan]].map(([a, v]) => H`<tr><th style="width:30%">${a}</th><td>${v || '–'}</td></tr>`)}</tbody></table><div class="tanda"><div>Disediakan oleh<br>${r.guru}</div><div>Disahkan oleh<br>Penyelaras PPKI / GPK Kokurikulum</div></div>`); },
-  cetakJadual() { const k = P.jad === 'kelas'; cetak(H`${KepalaCetak(k ? `JADUAL WAKTU ${P.jKelas.toUpperCase()} 2027` : `JADUAL GURU: ${P.jGuru.toUpperCase()}`)}${k ? JadualKelas(P.jKelas) : JadualGuru(P.jGuru)}`, true); },
+  cetakJadual() { const k = P.jad === 'kelas'; cetak(H`${KepalaCetak(k ? `JADUAL WAKTU ${P.jKelas.toUpperCase()} 2027` : `JADUAL GURU: ${P.jGuru.toUpperCase()}, ${Waktu(P.jGuru).toUpperCase()}`)}${k ? JadualKelas(P.jKelas) : JadualGuru(P.jGuru)}`, true); },
   cetakTakwim() { cetak(H`${KepalaCetak('TAKWIM 2027 (KUMPULAN B)')}<table><thead><tr><th>Bulan</th><th>Aktiviti</th><th>Tarikh</th><th>Kategori</th></tr></thead><tbody>${[...D.takwim].sort((a, b) => BULAN.indexOf(a.bulan) - BULAN.indexOf(b.bulan)).map(x => H`<tr><td>${x.bulan}</td><td>${x.tajuk}</td><td>${x.tarikh}</td><td>${x.kategori}</td></tr>`)}</tbody></table><br>${JadualKalendar()}<br>${JadualCuti()}`); },
   cetakGiliran() { cetak(H`${KepalaCetak('JADUAL BERTUGAS GURU 2027')}${JadualGiliran()}`); },
   cetakLaporan() {
